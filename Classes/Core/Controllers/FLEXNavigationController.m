@@ -11,14 +11,7 @@
 #import "FLEXObjectExplorerFactory.h"
 #import "FLEXTabList.h"
 
-@interface UINavigationController (Private) <UIGestureRecognizerDelegate>
-- (void)_gestureRecognizedInteractiveHide:(UIGestureRecognizer *)sender;
-@end
-@interface UIPanGestureRecognizer (Private)
-- (void)_setDelegate:(id)delegate;
-@end
-
-@interface FLEXNavigationController ()
+@interface FLEXNavigationController () <UIGestureRecognizerDelegate>
 @property (nonatomic, readonly) BOOL toolbarWasHidden;
 @property (nonatomic) BOOL waitingToAddTab;
 @property (nonatomic, readonly) BOOL canShowToolbar;
@@ -186,29 +179,6 @@
     if (sender.state == UIGestureRecognizerStateRecognized) {
         if (self.toolbarHidden && self.canShowToolbar) {
             [self setToolbarHidden:NO animated:YES];
-        }
-    }
-}
-
-- (BOOL)gestureRecognizer:(UIGestureRecognizer *)g1 shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)g2 {
-    if (g1 == self.navigationBarSwipeGesture && g2 == self.barHideOnSwipeGestureRecognizer) {
-        return YES;
-    }
-    
-    return NO;
-}
-
-- (void)_gestureRecognizedInteractiveHide:(UIPanGestureRecognizer *)sender {
-    if (sender.state == UIGestureRecognizerStateRecognized) {
-        BOOL show = self.canShowToolbar;
-        CGFloat yTranslation = [sender translationInView:self.view].y;
-        CGFloat yVelocity = [sender velocityInView:self.view].y;
-        if (yVelocity > 2000) {
-            [self setToolbarHidden:YES animated:YES];
-        } else if (show && yTranslation > 20 && yVelocity > 250) {
-            [self setToolbarHidden:NO animated:YES];
-        } else if (yTranslation < -20) {
-            [self setToolbarHidden:YES animated:YES];
         }
     }
 }

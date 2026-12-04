@@ -71,19 +71,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// Swizzles the recieving method with the given method.
 - (void)swapImplementations:(FLEXMethod *)method;
 
-#define FLEXMagicNumber 0xdeadbeef
-#define FLEXArg(expr) FLEXMagicNumber,/// @encode(__typeof__(expr)), (__typeof__(expr) []){ expr }
-
-/// Sends a message to \e target, and returns it's value, or \c nil if not applicable.
-/// @discussion You may send any message with this method. Primitive return values will be wrapped
-/// in instances of \c NSNumber and \c NSValue. \c void and bitfield returning methods return \c nil.
-/// \c SEL return types are converted to strings using \c NSStringFromSelector.
-/// @return The object returned by this method, or an instance of \c NSValue or \c NSNumber containing
-/// the primitive return type, or a string for \c SEL return types.
-- (id)sendMessage:(id)target, ...;
-/// Used internally by \c sendMessage:target,. Pass \c NULL to the first parameter for void methods.
-- (void)getReturnValue:(void *)retPtr forMessageSend:(id)target, ...;
-
 @end
 
 

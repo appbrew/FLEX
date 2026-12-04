@@ -22,10 +22,6 @@ FLEXTableViewCellReuseIdentifier const kFLEXCodeFontCell = @"kFLEXCodeFontCell";
 
 #pragma mark Private
 
-@interface UITableView (Private)
-- (CGFloat)_heightForHeaderInSection:(NSInteger)section;
-- (NSString *)_titleForHeaderInSection:(NSInteger)section;
-@end
 
 @implementation FLEXTableView
 
