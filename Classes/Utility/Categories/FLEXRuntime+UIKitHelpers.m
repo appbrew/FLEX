@@ -147,22 +147,6 @@ FLEXObjectExplorerDefaultsImpl
             }]];
         }
         
-        // Action for exploring references to this object
-        if (targetNotNil) {
-            // Since the property holder is not nil, check if the property value is nil
-            id value = [self currentValueBeforeUnboxingWithTarget:object];
-            if (value) {
-                NSString *title = @"List all references";
-                [actions addObject:[UIAction actionWithTitle:title image:nil identifier:nil handler:^(UIAction *action) {
-                    UIViewController *list = [FLEXObjectListViewController
-                        objectsWithReferencesToObject:value
-                        retained:NO
-                    ];
-                    [sender.navigationController pushViewController:list animated:YES];
-                }]];
-            }
-        }
-        
         return actions;
     }
     

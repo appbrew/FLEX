@@ -12,7 +12,6 @@
 #import "FLEXMutableListSection.h"
 #import "FLEXRuntimeUtility.h"
 #import "FLEXUtility.h"
-#import "FLEXHeapEnumerator.h"
 #import "FLEXObjectRef.h"
 #import "NSString+FLEX.h"
 #import "NSObject+FLEX_Reflection.h"
@@ -141,22 +140,6 @@ typedef NS_ENUM(NSUInteger, FLEXObjectReferenceSection) {
     return self;
 }
 
-+ (UIViewController *)instancesOfClassWithName:(NSString *)className retained:(BOOL)retain {
-    NSArray<FLEXObjectRef *> *references = [FLEXHeapEnumerator
-        instancesOfClassWithName:className retained:retain
-    ];
-    
-    if (references.count == 1) {
-        return [FLEXObjectExplorerFactory
-            explorerViewControllerForObject:references.firstObject.object
-        ];
-    }
-
-    FLEXObjectListViewController *controller = [[self alloc] initWithReferences:references];
-    controller.title = [NSString stringWithFormat:@"%@ (%@)", className, @(references.count)];
-    return controller;
-}
-
 + (instancetype)subclassesOfClassWithName:(NSString *)className {
     NSArray<FLEXObjectRef *> *references = [FLEXRuntimeUtility subclassesOfClassWithName:className];
     FLEXObjectListViewController *controller = [[self alloc] initWithReferences:references];
@@ -166,23 +149,6 @@ typedef NS_ENUM(NSUInteger, FLEXObjectReferenceSection) {
 
     return controller;
 }
-
-+ (instancetype)objectsWithReferencesToObject:(id)object retained:(BOOL)retain {
-    NSArray<FLEXObjectRef *> *instances = [FLEXHeapEnumerator
-        objectsWithReferencesToObject:object retained:retain
-    ];
-
-    FLEXObjectListViewController *viewController = [[self alloc]
-        initWithReferences:instances
-        predicates:self.defaultPredicates
-        sectionTitles:self.defaultSectionTitles
-    ];
-    viewController.title = [NSString stringWithFormat:@"Referencing %@ %p",
-        [FLEXRuntimeUtility safeClassNameForObject:object], object
-    ];
-    return viewController;
-}
-
 
 #pragma mark - Overrides
 

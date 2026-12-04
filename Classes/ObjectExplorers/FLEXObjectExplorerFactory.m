@@ -122,8 +122,6 @@ static NSMutableDictionary<id<NSCopying>, Class> *classesToRegisteredSections = 
             return @"🔑  Key Window";
         case FLEXGlobalsRowRootViewController:
             return @"🌴  Root View Controller";
-        case FLEXGlobalsRowProcessInfo:
-            return @"🚦  NSProcessInfo.processInfo";
         case FLEXGlobalsRowUserDefaults:
             return @"💾  Preferences";
         case FLEXGlobalsRowMainBundle:
@@ -168,8 +166,6 @@ static NSMutableDictionary<id<NSCopying>, Class> *classesToRegisteredSections = 
             id<UIApplicationDelegate> appDelegate = UIApplication.sharedApplication.delegate;
             return [self explorerViewControllerForObject:appDelegate];
         }
-        case FLEXGlobalsRowProcessInfo:
-            return [self explorerViewControllerForObject:NSProcessInfo.processInfo];
         case FLEXGlobalsRowUserDefaults:
             return [self explorerViewControllerForObject:NSUserDefaults.standardUserDefaults];
         case FLEXGlobalsRowMainBundle:
@@ -218,12 +214,7 @@ static NSMutableDictionary<id<NSCopying>, Class> *classesToRegisteredSections = 
             return nil;
         }
         
-        case FLEXGlobalsRowNetworkHistory:
-        case FLEXGlobalsRowSystemLog:
-        case FLEXGlobalsRowLiveObjects:
-        case FLEXGlobalsRowAddressInspector:
         case FLEXGlobalsRowCookies:
-        case FLEXGlobalsRowBrowseRuntime:
         case FLEXGlobalsRowAppKeychainItems:
         case FLEXGlobalsRowPushNotifications:
         case FLEXGlobalsRowBrowseBundle:

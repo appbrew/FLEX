@@ -23,17 +23,6 @@
     // The methods below are written in such a way that they will not interfere
     // with properties/etc being registered alongside these
     return [self forObject:cls additionalRows:@[
-        [FLEXActionShortcut title:@"Find Live Instances" subtitle:nil
-            viewer:^UIViewController *(id obj) {
-                return [FLEXObjectListViewController
-                    instancesOfClassWithName:NSStringFromClass(obj)
-                    retained:NO
-                ];
-            }
-            accessoryType:^UITableViewCellAccessoryType(id obj) {
-                return UITableViewCellAccessoryDisclosureIndicator;
-            }
-        ],
         [FLEXActionShortcut title:@"List Subclasses" subtitle:nil
             viewer:^UIViewController *(id obj) {
                 NSString *name = NSStringFromClass(obj);
