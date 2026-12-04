@@ -68,8 +68,7 @@
     // UIButton, private
     FLEXRuntimeUtilityTryAddObjectProperty(2, font, UIButton.class, UIFont, PropertyKey(ReadOnly));
     
-    // Only available since iOS 3.2, but we never supported iOS 3, so who cares
-    NSArray *ivars = @[@"_gestureRecognizers"];
+    NSArray *ivars = @[];
     NSArray *methods = @[@"sizeToFit", @"setNeedsLayout", @"removeFromSuperview"];
 
     // UIView
@@ -77,7 +76,7 @@
         @"frame", @"bounds", @"center", @"transform",
         @"backgroundColor", @"alpha", @"opaque", @"hidden",
         @"clipsToBounds", @"userInteractionEnabled", @"layer",
-        @"superview", @"subviews",
+        @"superview", @"subviews", @"gestureRecognizers",
         @"accessibilityIdentifier", @"accessibilityLabel"
     ]).forClass(UIView.class);
 
@@ -104,7 +103,6 @@
         self.append.properties(@[@"windowScene"]).forClass(UIWindow.class);
     }
 
-    ivars = @[@"_targetActions", @"_gestureRecognizers"];
     
     // Property was added in iOS 10 but we want it on iOS 9 too
     FLEXRuntimeUtilityTryAddObjectProperty(9, allTargets, UIControl.class, NSArray, PropertyKey(ReadOnly));
@@ -169,7 +167,7 @@
         .forClass(UIAlertController.class);
     self.append.properties(@[
         @"title", @"style", @"enabled", @"flex_styleName",
-        @"image", @"keyCommandInput", @"_isPreferred", @"_alertController",
+        @"image",
     ]).forClass(UIAlertAction.class);
 }
 

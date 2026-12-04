@@ -14,7 +14,6 @@
 #import "FLEXObjectExplorerFactory.h"
 #import "FLEXFieldEditorViewController.h"
 #import "FLEXMethodCallingViewController.h"
-#import "FLEXObjectListViewController.h"
 #import "FLEXTabsViewController.h"
 #import "FLEXBookmarkManager.h"
 #import "FLEXTableView.h"
@@ -173,21 +172,6 @@
         };
     }
 
-    // Object graph section
-    FLEXSingleRowSection *referencesSection = [FLEXSingleRowSection
-        title:@"Object Graph" reuse:kFLEXDefaultCell cell:^(FLEXTableViewCell *cell) {
-            cell.titleLabel.text = @"See Objects with References to This Object";
-            cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-        }
-    ];
-    referencesSection.selectionAction = ^(UIViewController *host) {
-        UIViewController *references = [FLEXObjectListViewController
-            objectsWithReferencesToObject:explorer.object
-            retained:NO
-        ];
-        [host.navigationController pushViewController:references animated:YES];
-    };
-
     NSMutableArray *sections = [NSMutableArray arrayWithArray:@[
         [FLEXMetadataSection explorer:self.explorer kind:FLEXMetadataKindProperties],
         [FLEXMetadataSection explorer:self.explorer kind:FLEXMetadataKindClassProperties],
@@ -197,7 +181,6 @@
         [FLEXMetadataSection explorer:self.explorer kind:FLEXMetadataKindClassHierarchy],
         [FLEXMetadataSection explorer:self.explorer kind:FLEXMetadataKindProtocols],
         [FLEXMetadataSection explorer:self.explorer kind:FLEXMetadataKindOther],
-        referencesSection
     ]];
 
     if (self.customSections) {

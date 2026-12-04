@@ -115,18 +115,20 @@ BOOL FLEXConstructorsShouldRun(void) {
 }
 
 + (UIViewController *)viewControllerForView:(UIView *)view {
-    NSString *viewDelegate = @"_viewDelegate";
-    if ([view respondsToSelector:NSSelectorFromString(viewDelegate)]) {
-        return [view valueForKey:viewDelegate];
+    // The view controller that owns this view is always its next responder
+    UIResponder *next = view.nextResponder;
+    if ([next isKindOfClass:[UIViewController class]] && ((UIViewController *)next).viewIfLoaded == view) {
+        return (UIViewController *)next;
     }
 
     return nil;
 }
 
 + (UIViewController *)viewControllerForAncestralView:(UIView *)view {
-    NSString *_viewControllerForAncestor = @"_viewControllerForAncestor";
-    if ([view respondsToSelector:NSSelectorFromString(_viewControllerForAncestor)]) {
-        return [view valueForKey:_viewControllerForAncestor];
+    for (UIResponder *responder = view.nextResponder; responder; responder = responder.nextResponder) {
+        if ([responder isKindOfClass:[UIViewController class]]) {
+            return (UIViewController *)responder;
+        }
     }
 
     return nil;

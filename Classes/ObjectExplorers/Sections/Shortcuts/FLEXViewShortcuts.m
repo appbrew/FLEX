@@ -7,6 +7,7 @@
 //
 
 #import "FLEXViewShortcuts.h"
+#import "FLEXUtility.h"
 #import "FLEXShortcut.h"
 #import "FLEXRuntimeUtility.h"
 #import "FLEXObjectExplorerFactory.h"
@@ -25,21 +26,11 @@
 }
 
 + (UIViewController *)viewControllerForView:(UIView *)view {
-    NSString *viewDelegate = @"viewDelegate";
-    if ([view respondsToSelector:NSSelectorFromString(viewDelegate)]) {
-        return [view valueForKey:viewDelegate];
-    }
-
-    return nil;
+    return [FLEXUtility viewControllerForView:view];
 }
 
 + (UIViewController *)viewControllerForAncestralView:(UIView *)view {
-    NSString *_viewControllerForAncestor = @"_viewControllerForAncestor";
-    if ([view respondsToSelector:NSSelectorFromString(_viewControllerForAncestor)]) {
-        return [view valueForKey:_viewControllerForAncestor];
-    }
-
-    return nil;
+    return [FLEXUtility viewControllerForAncestralView:view];
 }
 
 + (UIViewController *)nearestViewControllerForView:(UIView *)view {

@@ -30,10 +30,6 @@ typedef NS_ENUM(NSUInteger, FLEXObjectReferenceSection) {
 
 @interface FLEXObjectListViewController ()
 
-@property (nonatomic, readonly, class) NSArray<NSPredicate *> *defaultPredicates;
-@property (nonatomic, readonly, class) NSArray<NSString *> *defaultSectionTitles;
-
-
 @property (nonatomic, copy) NSArray<FLEXMutableListSection *> *sections;
 @property (nonatomic, copy) NSArray<FLEXMutableListSection *> *allSections;
 
@@ -45,79 +41,6 @@ typedef NS_ENUM(NSUInteger, FLEXObjectReferenceSection) {
 
 @implementation FLEXObjectListViewController
 @dynamic sections, allSections;
-
-#pragma mark - Reference Grouping
-
-+ (NSPredicate *)defaultPredicateForSection:(NSInteger)section {
-    // These are the types of references that we typically don't care about.
-    // We want this list of "object-ivar pairs" split into two sections.
-    BOOL(^isKVORelated)(FLEXObjectRef *, NSDictionary *) = ^BOOL(FLEXObjectRef *ref, NSDictionary *bindings) {
-        NSString *row = ref.reference;
-        return [row isEqualToString:@"__NSObserver object"] ||
-               [row isEqualToString:@"_CFXNotificationObjcObserverRegistration _object"];
-    };
-
-    /// These are common AutoLayout related references we also rarely care about.
-    BOOL(^isConstraintRelated)(FLEXObjectRef *, NSDictionary *) = ^BOOL(FLEXObjectRef *ref, NSDictionary *bindings) {
-        static NSSet *ignored = nil;
-        static dispatch_once_t onceToken;
-        dispatch_once(&onceToken, ^{
-            ignored = [NSSet setWithArray:@[
-                @"NSLayoutConstraint _container",
-                @"NSContentSizeLayoutConstraint _container",
-                @"NSAutoresizingMaskLayoutConstraint _container",
-                @"MASViewConstraint _installedView",
-                @"MASLayoutConstraint _container",
-                @"MASViewAttribute _view"
-            ]];
-        });
-
-        NSString *row = ref.reference;
-        return ([row hasPrefix:@"NSLayout"] && [row hasSuffix:@" _referenceItem"]) ||
-               ([row hasPrefix:@"NSIS"] && [row hasSuffix:@" _delegate"])  ||
-               ([row hasPrefix:@"_NSAutoresizingMask"] && [row hasSuffix:@" _referenceItem"]) ||
-               [ignored containsObject:row];
-    };
-    
-    /// These are FLEX classes and usually you aren't looking for FLEX references inside FLEX itself
-    BOOL(^isFLEXClass)(FLEXObjectRef *, NSDictionary *) = ^BOOL(FLEXObjectRef *ref, NSDictionary *bindings) {
-        return [ref.reference hasPrefix:@"FLEX"];
-    };
-
-    BOOL(^isEssential)(FLEXObjectRef *, NSDictionary *) = ^BOOL(FLEXObjectRef *ref, NSDictionary *bindings) {
-        return !(
-            isKVORelated(ref, bindings) ||
-            isConstraintRelated(ref, bindings) ||
-            isFLEXClass(ref, bindings)
-        );
-    };
-
-    switch (section) {
-        case FLEXObjectReferenceSectionMain:
-            return [NSPredicate predicateWithBlock:isEssential];
-        case FLEXObjectReferenceSectionAutoLayout:
-            return [NSPredicate predicateWithBlock:isConstraintRelated];
-        case FLEXObjectReferenceSectionKVO:
-            return [NSPredicate predicateWithBlock:isKVORelated];
-        case FLEXObjectReferenceSectionFLEX:
-            return [NSPredicate predicateWithBlock:isFLEXClass];
-
-        default: return nil;
-    }
-}
-
-+ (NSArray<NSPredicate *> *)defaultPredicates {
-    return [NSArray flex_forEachUpTo:FLEXObjectReferenceSectionCount map:^id(NSUInteger i) {
-        return [self defaultPredicateForSection:i];
-    }];
-}
-
-+ (NSArray<NSString *> *)defaultSectionTitles {
-    return @[
-        @"", @"AutoLayout", @"Key-Value Observing", @"FLEX"
-    ];
-}
-
 
 #pragma mark - Initialization
 
