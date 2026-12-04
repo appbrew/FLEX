@@ -161,17 +161,27 @@ typedef NS_ENUM(NSUInteger, FLEXExplorerMode) {
 #pragma mark - Rotation
 
 - (UIViewController *)viewControllerForRotationAndOrientation {
+    // The top-most presented view controller decides the supported orientations
     UIViewController *viewController = FLEXUtility.appKeyWindow.rootViewController;
-    // Obfuscating selector _viewControllerForSupportedInterfaceOrientations
-    NSString *viewControllerSelectorString = [@[
-        @"_vie", @"wContro", @"llerFor", @"Supported", @"Interface", @"Orientations"
-    ] componentsJoinedByString:@""];
-    SEL viewControllerSelector = NSSelectorFromString(viewControllerSelectorString);
-    if ([viewController respondsToSelector:viewControllerSelector]) {
-        viewController = [viewController valueForKey:viewControllerSelectorString];
+    while (viewController.presentedViewController && !viewController.presentedViewController.isBeingDismissed) {
+        viewController = viewController.presentedViewController;
     }
-    
+
     return viewController;
+}
+
+- (UIViewController *)childViewControllerForStatusBarStyle {
+    // Let the app keep control of the status bar while FLEX is on screen
+    UIViewController *viewController = [self viewControllerForRotationAndOrientation];
+    if (viewController && ![NSStringFromClass([viewController class]) hasPrefix:@"FLEX"]) {
+        return viewController;
+    }
+
+    return nil;
+}
+
+- (UIViewController *)childViewControllerForStatusBarHidden {
+    return [self childViewControllerForStatusBarStyle];
 }
 
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations {
@@ -438,15 +448,6 @@ typedef NS_ENUM(NSUInteger, FLEXExplorerMode) {
 
 - (void)hierarchyButtonTapped:(FLEXExplorerToolbarItem *)sender {
     [self toggleViewsTool];
-}
-
-- (UIWindow *)statusWindow {
-    if (!@available(iOS 16, *)) {
-        NSString *statusBarString = [NSString stringWithFormat:@"%@arWindow", @"_statusB"];
-        return [UIApplication.sharedApplication valueForKey:statusBarString];
-    }
-    
-    return nil;
 }
 
 - (void)recentButtonTapped:(FLEXExplorerToolbarItem *)sender {
@@ -1020,11 +1021,6 @@ static BOOL FLEXIsDefaultSkippedView(UIView *view) {
     // Make our window key to correctly handle input.
     [self.view.window makeKeyWindow];
 
-    // Move the status bar on top of FLEX so we can get scroll to top behavior for taps.
-    if (!@available(iOS 13, *)) {
-        [self statusWindow].windowLevel = self.view.window.windowLevel + 1.0;
-    }
-    
     // Back up and replace the UIMenuController items
     // Edit: no longer replacing the items, but still backing them
     // up in case we start replacing them again in the future
@@ -1050,11 +1046,6 @@ static BOOL FLEXIsDefaultSkippedView(UIView *view) {
     UIMenuController.sharedMenuController.menuItems = self.appMenuItems;
     [UIMenuController.sharedMenuController update];
     self.appMenuItems = nil;
-    
-    // Restore the status bar window's normal window level.
-    // We want it above FLEX while a modal is presented for
-    // scroll to top, but below FLEX otherwise for exploration.
-    [self statusWindow].windowLevel = UIWindowLevelStatusBar;
     
     [self updateButtonStates];
     

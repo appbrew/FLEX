@@ -58,7 +58,7 @@ BOOL const kFHSViewControllerExcludeFLEXWindows = YES;
 
     self = [super init];
     if (self) {
-        _forceHideHeaders = [NSMutableSet setWithObject:NSClassFromString(@"_UITableViewCellSeparatorView")];
+        _forceHideHeaders = [NSMutableSet new];
         _selectedView = view;
         _viewsAtTap = viewsAtTap;
 
