@@ -10,21 +10,21 @@
 #import "FLEXMacros.h"
 
 @interface FLEXAlert ()
-@property (nonatomic, readonly) UIAlertController *_controller;
-@property (nonatomic, readonly) NSMutableArray<FLEXAlertAction *> *_actions;
+@property (nonatomic, readonly) UIAlertController *flex_controller;
+@property (nonatomic, readonly) NSMutableArray<FLEXAlertAction *> *flex_actions;
 @end
 
 #define FLEXAlertActionMutationAssertion() \
-NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAlertAction");
+NSAssert(!self.flex_action, @"Cannot mutate action after retreiving underlying UIAlertAction");
 
 @interface FLEXAlertAction ()
-@property (nonatomic) UIAlertController *_controller;
-@property (nonatomic) NSString *_title;
-@property (nonatomic) UIAlertActionStyle _style;
-@property (nonatomic) BOOL _disable;
-@property (nonatomic) BOOL _isPreferred;
-@property (nonatomic) void(^_handler)(UIAlertAction *action);
-@property (nonatomic) UIAlertAction *_action;
+@property (nonatomic) UIAlertController *flex_controller;
+@property (nonatomic) NSString *flex_title;
+@property (nonatomic) UIAlertActionStyle flex_style;
+@property (nonatomic) BOOL flex_disable;
+@property (nonatomic) BOOL flex_isPreferred;
+@property (nonatomic) void(^flex_handler)(UIAlertAction *action);
+@property (nonatomic) UIAlertAction *flex_action;
 @end
 
 @implementation FLEXAlert
@@ -52,8 +52,8 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
 - (instancetype)initWithController:(UIAlertController *)controller {
     self = [super init];
     if (self) {
-        __controller = controller;
-        __actions = [NSMutableArray new];
+        _flex_controller = controller;
+        _flex_actions = [NSMutableArray new];
     }
 
     return self;
@@ -69,16 +69,16 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
     block(alert);
 
     // Add actions
-    for (FLEXAlertAction *builder in alert._actions) {
-        [alert._controller addAction:builder.action];
+    for (FLEXAlertAction *builder in alert.flex_actions) {
+        [alert.flex_controller addAction:builder.action];
     }
 
-    UIAlertController *controller = alert._controller;
+    UIAlertController *controller = alert.flex_controller;
     
     // Set preferred action on alert controller
-    for (FLEXAlertAction *builder in alert._actions) {
+    for (FLEXAlertAction *builder in alert.flex_actions) {
         UIAlertAction *action = builder.action;
-        if (builder._isPreferred) {
+        if (builder.flex_isPreferred) {
             controller.preferredAction = action;
             break;
         }
@@ -137,10 +137,10 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
 
 - (FLEXAlertStringProperty)title {
     return ^FLEXAlert *(NSString *title) {
-        if (self._controller.title) {
-            self._controller.title = [self._controller.title stringByAppendingString:title ?: @""];
+        if (self.flex_controller.title) {
+            self.flex_controller.title = [self.flex_controller.title stringByAppendingString:title ?: @""];
         } else {
-            self._controller.title = title;
+            self.flex_controller.title = title;
         }
         return self;
     };
@@ -148,10 +148,10 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
 
 - (FLEXAlertStringProperty)message {
     return ^FLEXAlert *(NSString *message) {
-        if (self._controller.message) {
-            self._controller.message = [self._controller.message stringByAppendingString:message ?: @""];
+        if (self.flex_controller.message) {
+            self.flex_controller.message = [self.flex_controller.message stringByAppendingString:message ?: @""];
         } else {
-            self._controller.message = message;
+            self.flex_controller.message = message;
         }
         return self;
     };
@@ -160,15 +160,15 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
 - (FLEXAlertAddAction)button {
     return ^FLEXAlertAction *(NSString *title) {
         FLEXAlertAction *action = FLEXAlertAction.new.title(title);
-        action._controller = self._controller;
-        [self._actions addObject:action];
+        action.flex_controller = self.flex_controller;
+        [self.flex_actions addObject:action];
         return action;
     };
 }
 
 - (FLEXAlertStringArg)textField {
     return ^FLEXAlert *(NSString *placeholder) {
-        [self._controller addTextFieldWithConfigurationHandler:^(UITextField *textField) {
+        [self.flex_controller addTextFieldWithConfigurationHandler:^(UITextField *textField) {
             textField.placeholder = placeholder;
         }];
 
@@ -178,7 +178,7 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
 
 - (FLEXAlertTextField)configuredTextField {
     return ^FLEXAlert *(void(^configurationHandler)(UITextField *)) {
-        [self._controller addTextFieldWithConfigurationHandler:configurationHandler];
+        [self.flex_controller addTextFieldWithConfigurationHandler:configurationHandler];
         return self;
     };
 }
@@ -190,10 +190,10 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
 - (FLEXAlertActionStringProperty)title {
     return ^FLEXAlertAction *(NSString *title) {
         FLEXAlertActionMutationAssertion();
-        if (self._title) {
-            self._title = [self._title stringByAppendingString:title ?: @""];
+        if (self.flex_title) {
+            self.flex_title = [self.flex_title stringByAppendingString:title ?: @""];
         } else {
-            self._title = title;
+            self.flex_title = title;
         }
         return self;
     };
@@ -202,7 +202,7 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
 - (FLEXAlertActionProperty)destructiveStyle {
     return ^FLEXAlertAction *() {
         FLEXAlertActionMutationAssertion();
-        self._style = UIAlertActionStyleDestructive;
+        self.flex_style = UIAlertActionStyleDestructive;
         return self;
     };
 }
@@ -210,7 +210,7 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
 - (FLEXAlertActionProperty)cancelStyle {
     return ^FLEXAlertAction *() {
         FLEXAlertActionMutationAssertion();
-        self._style = UIAlertActionStyleCancel;
+        self.flex_style = UIAlertActionStyleCancel;
         return self;
     };
 }
@@ -218,7 +218,7 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
 - (FLEXAlertActionProperty)preferred {
     return ^FLEXAlertAction *() {
         FLEXAlertActionMutationAssertion();
-        self._isPreferred = YES;
+        self.flex_isPreferred = YES;
         return self;
     };
 }
@@ -226,7 +226,7 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
 - (FLEXAlertActionBOOLProperty)enabled {
     return ^FLEXAlertAction *(BOOL enabled) {
         FLEXAlertActionMutationAssertion();
-        self._disable = !enabled;
+        self.flex_disable = !enabled;
         return self;
     };
 }
@@ -236,8 +236,8 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
         FLEXAlertActionMutationAssertion();
 
         // Get weak reference to the alert to avoid block <--> alert retain cycle
-        UIAlertController *controller = self._controller; weakify(controller)
-        self._handler = ^(UIAlertAction *action) { strongify(controller)
+        UIAlertController *controller = self.flex_controller; weakify(controller)
+        self.flex_handler = ^(UIAlertAction *action) { strongify(controller)
             // Strongify that reference and pass the text field strings to the handler
             NSArray *strings = [controller.textFields valueForKeyPath:@"text"];
             handler(strings);
@@ -248,18 +248,18 @@ NSAssert(!self._action, @"Cannot mutate action after retreiving underlying UIAle
 }
 
 - (UIAlertAction *)action {
-    if (self._action) {
-        return self._action;
+    if (self.flex_action) {
+        return self.flex_action;
     }
 
-    self._action = [UIAlertAction
-        actionWithTitle:self._title
-        style:self._style
-        handler:self._handler
+    self.flex_action = [UIAlertAction
+        actionWithTitle:self.flex_title
+        style:self.flex_style
+        handler:self.flex_handler
     ];
-    self._action.enabled = !self._disable;
+    self.flex_action.enabled = !self.flex_disable;
 
-    return self._action;
+    return self.flex_action;
 }
 
 @end

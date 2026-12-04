@@ -11,8 +11,6 @@
 #import "FLEXUtility.h"
 
 @interface FLEXMultilineTableViewCell ()
-@property (nonatomic, readonly) UILabel *_titleLabel;
-@property (nonatomic, readonly) UILabel *_subtitleLabel;
 @property (nonatomic) BOOL constraintsUpdated;
 @end
 

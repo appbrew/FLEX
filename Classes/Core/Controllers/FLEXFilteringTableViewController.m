@@ -26,11 +26,11 @@
     if (!self.filterDelegate) {
         self.filterDelegate = self;
     } else {
-        [self _registerCellsForReuse];
+        [self flex_registerCellsForReuse];
     }
 }
 
-- (void)_registerCellsForReuse {
+- (void)flex_registerCellsForReuse {
     for (FLEXTableViewSection *section in self.filterDelegate.allSections) {
         if (section.cellRegistrationMapping) {
             [self.tableView registerCells:section.cellRegistrationMapping];
@@ -46,7 +46,7 @@
     filterDelegate.allSections = [filterDelegate makeSections];
     
     if (self.isViewLoaded) {
-        [self _registerCellsForReuse];
+        [self flex_registerCellsForReuse];
     }
 }
 

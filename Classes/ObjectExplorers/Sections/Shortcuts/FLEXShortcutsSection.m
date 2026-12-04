@@ -349,7 +349,7 @@ typedef NSMutableDictionary<Class, NSMutableArray<id<FLEXRuntimeMetadata>> *> Re
     return NewAndSet(_replace);
 }
 
-- (void)_register:(NSArray<id<FLEXRuntimeMetadata>> *)items to:(RegistrationBuckets *)global class:(Class)key {
+- (void)flex_register:(NSArray<id<FLEXRuntimeMetadata>> *)items to:(RegistrationBuckets *)global class:(Class)key {
     @synchronized (self) {
         // Get (or initialize) the bucket for this class
         NSMutableArray *bucket = ({
@@ -457,14 +457,14 @@ typedef NSMutableDictionary<Class, NSMutableArray<id<FLEXRuntimeMetadata>> *> Re
             NSArray *items = [self->_properties flex_mapped:^id(NSString *name, NSUInteger idx) {
                 return [FLEXProperty named:name onClass:clsForMetadata];
             }];
-            [self _register:items to:propertyBucket class:cls];
+            [self flex_register:items to:propertyBucket class:cls];
         }
 
         if (self->_methods) {
             NSArray *items = [self->_methods flex_mapped:^id(NSString *name, NSUInteger idx) {
                 return [FLEXMethod selector:NSSelectorFromString(name) class:clsForMetadata];
             }];
-            [self _register:items to:methodBucket class:cls];
+            [self flex_register:items to:methodBucket class:cls];
         }
 
         if (self->_ivars) {
@@ -472,7 +472,7 @@ typedef NSMutableDictionary<Class, NSMutableArray<id<FLEXRuntimeMetadata>> *> Re
             NSArray *items = [self->_ivars flex_mapped:^id(NSString *name, NSUInteger idx) {
                 return [FLEXIvar named:name onClass:clsForMetadata];
             }];
-            [self _register:items to:ivarBucket class:cls];
+            [self flex_register:items to:ivarBucket class:cls];
         }
         
         [self reset];

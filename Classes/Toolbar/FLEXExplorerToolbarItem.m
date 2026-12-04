@@ -113,8 +113,6 @@
     }
 }
 
-+ (id)_selectedIndicatorImage { return nil; }
-
 - (void)updateColors {
     if (@available(iOS 26, *)) {
         // Use an inset highlight view so the color doesn't fill edge-to-edge

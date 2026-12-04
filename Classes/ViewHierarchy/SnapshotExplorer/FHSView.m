@@ -10,7 +10,7 @@
 #import "NSArray+FLEX.h"
 
 @interface FHSView (Snapshotting)
-+ (UIImage *)_snapshotView:(UIView *)view;
++ (UIImage *)flex_snapshotView:(UIView *)view;
 @end
 
 @implementation FHSView
@@ -56,7 +56,7 @@
 }
 
 - (UIImage *)snapshotImage {
-    return [FHSView _snapshotView:self.view];
+    return [FHSView flex_snapshotView:self.view];
 }
 
 - (NSArray<FHSView *> *)children {
@@ -108,7 +108,7 @@
 
 /// Recursively hides all views that may be obscuring the given view and collects them
 /// in the given array. You should unhide them all when you are done.
-+ (BOOL)_hideViewsCoveringView:(UIView *)view
++ (BOOL)flex_hideViewsCoveringView:(UIView *)view
                           root:(UIView *)rootView
                    hiddenViews:(NSMutableArray<UIView *> *)hiddenViews {
     // Stop when we reach this view
@@ -117,13 +117,13 @@
     }
 
     for (UIView *subview in rootView.subviews.reverseObjectEnumerator.allObjects) {
-        if ([self _hideViewsCoveringView:view root:subview hiddenViews:hiddenViews]) {
+        if ([self flex_hideViewsCoveringView:view root:subview hiddenViews:hiddenViews]) {
             return YES;
         }
     }
 
     if (!rootView.isHidden) {
-        [self _setHidden:YES forView:rootView];
+        [self flex_setHidden:YES forView:rootView];
         [hiddenViews addObject:rootView];
     }
 
@@ -135,16 +135,16 @@
 /// in the given array. You should unhide them all when you are done.
 + (void)hideViewsCoveringView:(UIView *)view doWhileHidden:(void(^)(void))block {
     NSMutableArray *viewsToUnhide = [NSMutableArray new];
-    if ([self _hideViewsCoveringView:view root:view.window hiddenViews:viewsToUnhide]) {
+    if ([self flex_hideViewsCoveringView:view root:view.window hiddenViews:viewsToUnhide]) {
         block();
     }
 
     for (UIView *v in viewsToUnhide) {
-        [self _setHidden:NO forView:v];
+        [self flex_setHidden:NO forView:v];
     }
 }
 
-+ (UIImage *)_snapshotVisualEffectBackdropView:(UIView *)view {
++ (UIImage *)flex_snapshotVisualEffectBackdropView:(UIView *)view {
     NSParameterAssert(view.window);
 
     // UIVisualEffectView is a special case that cannot be snapshotted
@@ -174,13 +174,13 @@
     return image;
 }
 
-+ (UIImage *)_snapshotView:(UIView *)view {
++ (UIImage *)flex_snapshotView:(UIView *)view {
     UIView *superview = view.superview;
     // Is this view inside a UIVisualEffectView?
     if ([superview isKindOfClass:[UIVisualEffectView class]]) {
         // Is it (probably) the "backdrop" view of this UIVisualEffectView?
         if (superview.subviews.firstObject == view) {
-            return [self _snapshotVisualEffectBackdropView:view];
+            return [self flex_snapshotVisualEffectBackdropView:view];
         }
     }
 
@@ -188,7 +188,7 @@
     NSMutableIndexSet *toUnhide = [NSMutableIndexSet new];
     [view.subviews flex_forEach:^(UIView *v, NSUInteger idx) {
         if (!v.isHidden) {
-            [self _setHidden:YES forView:v];
+            [self flex_setHidden:YES forView:v];
             [toUnhide addIndex:idx];
         }
     }];
@@ -196,13 +196,13 @@
     // Snapshot the view, then unhide the previously-unhidden views
     UIImage *snapshot = [self drawView:view];
     for (UIView *v in [view.subviews objectsAtIndexes:toUnhide]) {
-        [self _setHidden:NO forView:v];
+        [self flex_setHidden:NO forView:v];
     }
 
     return snapshot;
 }
 
-+ (void)_setHidden:(BOOL)hidden forView:(UIView *)view {
++ (void)flex_setHidden:(BOOL)hidden forView:(UIView *)view {
     // SpringBoard's SBHomeGrabberView responds to setHidden: but raises an exception
     // if you try to use it.
     // Catching the exception is less fragile than hardcoding classes to ignore
